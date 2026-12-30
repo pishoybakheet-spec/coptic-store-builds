@@ -107,6 +107,25 @@ jobs:
         shell: pwsh
         run: ./pack/build.ps1 -Layout layout -OutName "${{ inputs.out_name || env.DEF_OUT_NAME }}" -Version "${{ inputs.version || env.DEF_VERSION }}" -DisplayName "${{ inputs.display_name || env.DEF_DISPLAY_NAME }}" -PublisherDisplayName "${{ inputs.publisher_display_name || env.DEF_PUBLISHER_DISPLAY_NAME }}" -Identity "${{ inputs.app_name || env.DEF_APP_NAME }}" -Publisher "${{ inputs.publisher || env.DEF_PUBLISHER }}"
 
+      - name: Verify package contents
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem out/*.msix | Select-Object -First 1
+          "MSIX: $($msix.Name) $([math]::Round($msix.Length/1MB,1)) MB"
+          $makeappx = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe |
+            Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          New-Item -ItemType Directory -Force -Path unpack | Out-Null
+          & $makeappx.FullName unpack /p $msix.FullName /d unpack /o
+          if ($LASTEXITCODE -ne 0) { throw "unpack failed: $LASTEXITCODE" }
+          $all = Get-ChildItem unpack -Recurse -File | Measure-Object -Property Length -Sum
+          "total files: $($all.Count)  total MB: $([math]::Round($all.Sum/1MB,1))"
+          "app files: $((Get-ChildItem unpack/app -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          "host files: $((Get-ChildItem unpack/host -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          "host exe: $((Get-ChildItem unpack/host -Filter *.exe -ErrorAction SilentlyContinue).Count)"
+          "data files: $((Get-ChildItem unpack/app/data -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          Select-String -Path unpack/AppxManifest.xml -Pattern 'Identity|DisplayName|Executable|Capability' | ForEach-Object { $_.Line.Trim() }
+          Get-ChildItem unpack/app | Select-Object -First 10 -ExpandProperty Name
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.out_name || env.DEF_OUT_NAME }}-msix
