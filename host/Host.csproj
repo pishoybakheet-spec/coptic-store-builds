@@ -8,7 +8,6 @@
     <Nullable>disable</Nullable>
     <AssemblyName>CopticHost</AssemblyName>
     <RootNamespace>CopticHost</RootNamespace>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
