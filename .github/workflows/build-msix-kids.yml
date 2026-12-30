@@ -35,7 +35,7 @@ on:
       version:
         description: Package version (four parts)
         required: true
-        default: 1.0.1.0
+        default: 1.0.2.0
       out_name:
         description: Output file base name
         required: true
@@ -51,7 +51,7 @@ env:
   DEF_PUBLISHER: CN=973C658A-6FF1-472A-93DC-B434FAE8F085
   DEF_DISPLAY_NAME: لغتنا القبطية (المصرية)
   DEF_PUBLISHER_DISPLAY_NAME: Bishoy Bakheet
-  DEF_VERSION: 1.0.1.0
+  DEF_VERSION: 1.0.2.0
   DEF_OUT_NAME: LoghatnaCoptic
 
 jobs:
