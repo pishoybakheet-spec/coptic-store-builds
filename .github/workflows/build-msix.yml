@@ -6,6 +6,10 @@ name: build-msix
 on:
   push:
     branches: [ main ]
+    paths:
+      - '.github/workflows/build-msix.yml'
+      - 'host/**'
+      - 'pack/**'
   workflow_dispatch:
     inputs:
       site_url:
