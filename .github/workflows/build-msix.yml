@@ -47,7 +47,7 @@ env:
   DEF_PUBLISHER: CN=973C658A-6FF1-472A-93DC-B434FAE8F085
   DEF_DISPLAY_NAME: مكتبة المدرسة القبطية
   DEF_PUBLISHER_DISPLAY_NAME: Bishoy Bakheet
-  DEF_VERSION: 1.0.1.0
+  DEF_VERSION: 1.0.2.0
   DEF_OUT_NAME: CopticLibrary
 
 jobs:
@@ -105,6 +105,18 @@ jobs:
           $stat = Get-ChildItem $app -Recurse -File | Measure-Object -Property Length -Sum
           "$($stat.Count) files, $([math]::Round($stat.Sum/1MB,1)) MB"
           if ($stat.Count -lt 3) { throw 'app mirror looks empty' }
+
+      - name: Trim the package
+        shell: pwsh
+        run: |
+          # The app builds its search index at runtime from the book files when the
+          # prebuilt index is absent (index.html -> buildIdxRuntime), so the package
+          # ships the text once instead of twice and stays small.
+          foreach ($f in @('layout/app/data/sidx.js','layout/app/data/sidxlib.js')) {
+            if (Test-Path $f) { Remove-Item $f -Force; "removed $f" }
+          }
+          # Junk files created from malformed refs found in the page markup
+          Get-ChildItem layout/app -File | Where-Object { $_.Name -match '%' } | ForEach-Object { "removed junk $($_.Name)"; Remove-Item $_.FullName -Force }
 
       - name: Assemble package layout
         shell: pwsh
