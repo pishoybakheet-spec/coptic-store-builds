@@ -82,19 +82,20 @@ jobs:
           Get-Asset 'manifest.webmanifest'
           Get-Asset 'sw.js'
 
-          # The app's own service worker lists every file it needs; use that as the manifest
-          # of what to bundle, so nothing the app loads at runtime is missing.
+          # The app's own service worker lists every file it needs; use that list so nothing
+          # the app loads at runtime is missing from the package.
           $sw = Get-Content (Join-Path $app 'sw.js') -Raw
-          $listed = [regex]::Matches($sw, '["''']([^"''']+\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?|ttf|otf|ico|json|webmanifest|html))["''']') |
-                    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+          $parts = $sw -split "[^A-Za-z0-9_./-]+"
+          $listed = $parts | Where-Object { $_ -match '\.(js|css|png|jpg|jpeg|svg|webp|woff2?|ttf|otf|ico|json|webmanifest|html)$' } | Sort-Object -Unique
+          Write-Host "service worker lists $($listed.Count) files"
           foreach ($item in $listed) { Get-Asset $item }
 
           # Anything else the page or manifest points at
           foreach ($doc in @('index.html','manifest.webmanifest')) {
-            $p = Join-Path $app $doc
-            if (-not (Test-Path $p)) { continue }
-            $text = Get-Content $p -Raw
-            $refs = [regex]::Matches($text, '(?:src|href)\s*=\s*["''']([^"''']+)["''']') | ForEach-Object { $_.Groups[1].Value }
+            $p2 = Join-Path $app $doc
+            if (-not (Test-Path $p2)) { continue }
+            $text = Get-Content $p2 -Raw
+            $refs = [regex]::Matches($text, '(?:src|href)=.([^"'' >]+)') | ForEach-Object { $_.Groups[1].Value }
             foreach ($r in $refs) { Get-Asset $r }
           }
 
