@@ -37,6 +37,9 @@ on:
         required: true
         default: CopticLibrary
 
+permissions:
+  contents: write
+
 env:
   # Defaults used when the run is triggered by a push (dispatch inputs win when present).
   DEF_SITE_URL: https://coptic-library.pages.dev/
@@ -126,6 +129,13 @@ jobs:
           Select-String -Path unpack/AppxManifest.xml -Pattern 'Identity|DisplayName|Executable|Capability' | ForEach-Object { $_.Line.Trim() }
           Get-ChildItem unpack/app | Select-Object -First 10 -ExpandProperty Name
 
+      - name: Publish MSIX as a release asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.run_number }}"
+          gh release create $tag (Get-ChildItem out/*.msix | Select-Object -First 1).FullName --title "MSIX $tag" --notes "Automated build of the Store package." 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.out_name || env.DEF_OUT_NAME }}-msix
