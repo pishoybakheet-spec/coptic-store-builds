@@ -1,0 +1,147 @@
+name: build-msix-kids
+
+# Builds an offline Store MSIX: the app's own files ship inside the package and a
+# WebView2 host opens them from ms-appx-web:///app/index.html, so the app never
+# depends on a hosted URL.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-msix-kids.yml'
+      - 'host/**'
+      - 'pack/**'
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Public URL to mirror the app files from (used only at build time)
+        required: true
+        default: https://loghatna-coptic.pages.dev/
+      app_name:
+        description: Package Identity Name from Partner Center
+        required: true
+        default: BishoyBakheet.49230A5D61C5F
+      publisher:
+        description: Package Identity Publisher from Partner Center
+        required: true
+        default: CN=973C658A-6FF1-472A-93DC-B434FAE8F085
+      display_name:
+        description: Display name shown to customers
+        required: true
+        default: لغتنا القبطية (المصرية)
+      publisher_display_name:
+        description: Publisher display name
+        required: true
+        default: Bishoy Bakheet
+      version:
+        description: Package version (four parts)
+        required: true
+        default: 1.0.1.0
+      out_name:
+        description: Output file base name
+        required: true
+        default: LoghatnaCoptic
+
+permissions:
+  contents: write
+
+env:
+  # Defaults used when the run is triggered by a push (dispatch inputs win when present).
+  DEF_SITE_URL: https://loghatna-coptic.pages.dev/
+  DEF_APP_NAME: BishoyBakheet.49230A5D61C5F
+  DEF_PUBLISHER: CN=973C658A-6FF1-472A-93DC-B434FAE8F085
+  DEF_DISPLAY_NAME: لغتنا القبطية (المصرية)
+  DEF_PUBLISHER_DISPLAY_NAME: Bishoy Bakheet
+  DEF_VERSION: 1.0.1.0
+  DEF_OUT_NAME: LoghatnaCoptic
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish host
+        run: dotnet publish host/Host.csproj -c Release -r win-x64 --self-contained false -o layout/host
+
+      - name: Mirror app files
+        shell: pwsh
+        run: |
+          $url = "${{ inputs.site_url || env.DEF_SITE_URL }}"
+          if (-not $url.EndsWith('/')) { $url = "$url/" }
+          $base = [uri]$url
+          $app = 'layout/app'
+          New-Item -ItemType Directory -Force -Path $app | Out-Null
+
+          function Get-Asset([string]$relative) {
+            $rel = $relative.TrimStart('/')
+            if ($rel -eq '' -or $rel -match '^(https?:|#|mailto:|tel:|data:)') { return }
+            $dest = Join-Path $app $rel
+            New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+            $target = ([uri]::new($base, $rel)).AbsoluteUri
+            curl.exe -sSL --retry 3 -o $dest $target
+          }
+
+          Get-Asset 'index.html'
+          Get-Asset 'manifest.webmanifest'
+          Get-Asset 'sw.js'
+
+          # The app's own service worker lists every file it needs; use that list so nothing
+          # the app loads at runtime is missing from the package.
+          $sw = Get-Content (Join-Path $app 'sw.js') -Raw
+          $parts = $sw -split "[^A-Za-z0-9_./-]+"
+          $listed = $parts | Where-Object { $_ -match '\.(js|css|png|jpg|jpeg|svg|webp|woff2?|ttf|otf|ico|json|webmanifest|html)$' } | Sort-Object -Unique
+          Write-Host "service worker lists $($listed.Count) files"
+          foreach ($item in $listed) { Get-Asset $item }
+
+          # Anything else the page or manifest points at
+          foreach ($doc in @('index.html','manifest.webmanifest')) {
+            $p2 = Join-Path $app $doc
+            if (-not (Test-Path $p2)) { continue }
+            $text = Get-Content $p2 -Raw
+            $refs = [regex]::Matches($text, '(?:src|href)=.([^"'' >]+)') | ForEach-Object { $_.Groups[1].Value }
+            foreach ($r in $refs) { Get-Asset $r }
+          }
+
+          $stat = Get-ChildItem $app -Recurse -File | Measure-Object -Property Length -Sum
+          "$($stat.Count) files, $([math]::Round($stat.Sum/1MB,1)) MB"
+          if ($stat.Count -lt 3) { throw 'app mirror looks empty' }
+
+      - name: Assemble package layout
+        shell: pwsh
+        run: ./pack/build.ps1 -Layout layout -OutName "${{ inputs.out_name || env.DEF_OUT_NAME }}" -Version "${{ inputs.version || env.DEF_VERSION }}" -DisplayName "${{ inputs.display_name || env.DEF_DISPLAY_NAME }}" -PublisherDisplayName "${{ inputs.publisher_display_name || env.DEF_PUBLISHER_DISPLAY_NAME }}" -Identity "${{ inputs.app_name || env.DEF_APP_NAME }}" -Publisher "${{ inputs.publisher || env.DEF_PUBLISHER }}"
+
+      - name: Verify package contents
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem out/*.msix | Select-Object -First 1
+          "MSIX: $($msix.Name) $([math]::Round($msix.Length/1MB,1)) MB"
+          $makeappx = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe |
+            Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          New-Item -ItemType Directory -Force -Path unpack | Out-Null
+          & $makeappx.FullName unpack /p $msix.FullName /d unpack /o
+          if ($LASTEXITCODE -ne 0) { throw "unpack failed: $LASTEXITCODE" }
+          $all = Get-ChildItem unpack -Recurse -File | Measure-Object -Property Length -Sum
+          "total files: $($all.Count)  total MB: $([math]::Round($all.Sum/1MB,1))"
+          "app files: $((Get-ChildItem unpack/app -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          "host files: $((Get-ChildItem unpack/host -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          "host exe: $((Get-ChildItem unpack/host -Filter *.exe -ErrorAction SilentlyContinue).Count)"
+          "data files: $((Get-ChildItem unpack/app/data -Recurse -File -ErrorAction SilentlyContinue).Count)"
+          Select-String -Path unpack/AppxManifest.xml -Pattern 'Identity|DisplayName|Executable|Capability' | ForEach-Object { $_.Line.Trim() }
+          Get-ChildItem unpack/app | Select-Object -First 10 -ExpandProperty Name
+
+      - name: Publish MSIX as a release asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "kids-${{ github.run_number }}"
+          gh release create $tag (Get-ChildItem out/*.msix | Select-Object -First 1).FullName --title "Loghatna MSIX $tag" --notes "Automated build of the Store package." 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.out_name || env.DEF_OUT_NAME }}-msix
+          path: out/*.msix
+          if-no-files-found: error
