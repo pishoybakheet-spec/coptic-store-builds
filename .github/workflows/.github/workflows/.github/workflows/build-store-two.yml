@@ -1,0 +1,125 @@
+name: build-store-two
+permissions:
+  contents: write
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-store-two.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: college
+            site: https://reflecting-surf-480007-e2.web.app/
+            identity: BishoyBakheet.41066E741C41D
+            display: "منصة كلية البابا شنوده الثالث بالأقصر"
+            out: CollegePlatform
+            icon: inline
+          - key: bible
+            site: https://ketab-mokaddas.pages.dev/
+            identity: BishoyBakheet.22233566ECFF3
+            display: "الكتاب المقدس — قارئ بلغتين"
+            out: ElKetabBible
+            icon: https://ketab-mokaddas.pages.dev/icon-512.png
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Write host sources
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path host48 | Out-Null
+          $csproj = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('PFByb2plY3QgU2RrPSJNaWNyb3NvZnQuTkVULlNkayI+CiAgPFByb3BlcnR5R3JvdXA+CiAgICA8T3V0cHV0VHlwZT5XaW5FeGU8L091dHB1dFR5cGU+CiAgICA8VGFyZ2V0RnJhbWV3b3JrPm5ldDQ4PC9UYXJnZXRGcmFtZXdvcms+CiAgICA8VXNlV2luZG93c0Zvcm1zPnRydWU8L1VzZVdpbmRvd3NGb3Jtcz4KICAgIDxBc3NlbWJseU5hbWU+Q29wdGljSG9zdDwvQXNzZW1ibHlOYW1lPgogICAgPFJvb3ROYW1lc3BhY2U+Q29wdGljSG9zdDwvUm9vdE5hbWVzcGFjZT4KICAgIDxMYW5nVmVyc2lvbj43LjM8L0xhbmdWZXJzaW9uPgogICAgPE51bGxhYmxlPmRpc2FibGU8L051bGxhYmxlPgogIDwvUHJvcGVydHlHcm91cD4KICA8SXRlbUdyb3VwPgogICAgPFBhY2thZ2VSZWZlcmVuY2UgSW5jbHVkZT0iTWljcm9zb2Z0LldlYi5XZWJWaWV3MiIgVmVyc2lvbj0iMS4wLjI1OTIuNTEiIC8+CiAgPC9JdGVtR3JvdXA+CjwvUHJvamVjdD4K'))
+          $program = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('dXNpbmcgU3lzdGVtOwp1c2luZyBTeXN0ZW0uRHJhd2luZzsKdXNpbmcgU3lzdGVtLklPOwp1c2luZyBTeXN0ZW0uV2luZG93cy5Gb3JtczsKdXNpbmcgTWljcm9zb2Z0LldlYi5XZWJWaWV3Mi5Db3JlOwp1c2luZyBNaWNyb3NvZnQuV2ViLldlYlZpZXcyLldpbkZvcm1zOwoKbmFtZXNwYWNlIENvcHRpY0hvc3QKewogICAgLy8gTWluaW1hbCBXZWJWaWV3MiBob3N0IGZvciBhbiBvZmZsaW5lIE1TSVg6IHNlcnZlcyB0aGUgYXBwIGZpbGVzIHRoYXQgc2hpcCBpbnNpZGUKICAgIC8vIHRoZSBwYWNrYWdlIChtcy1hcHB4LXdlYjovLy9hcHAvaW5kZXguaHRtbCkgc28gdGhlIGFwcCBuZXZlciBuZWVkcyBhIG5ldHdvcmsgVVJMLgogICAgaW50ZXJuYWwgc3RhdGljIGNsYXNzIFByb2dyYW0KICAgIHsKICAgICAgICBbU1RBVGhyZWFkXQogICAgICAgIHByaXZhdGUgc3RhdGljIHZvaWQgTWFpbigpCiAgICAgICAgewogICAgICAgICAgICBBcHBsaWNhdGlvbi5FbmFibGVWaXN1YWxTdHlsZXMoKTsKICAgICAgICAgICAgQXBwbGljYXRpb24uU2V0Q29tcGF0aWJsZVRleHRSZW5kZXJpbmdEZWZhdWx0KGZhbHNlKTsKICAgICAgICAgICAgQXBwbGljYXRpb24uUnVuKG5ldyBNYWluRm9ybSgpKTsKICAgICAgICB9CiAgICB9CgogICAgaW50ZXJuYWwgc2VhbGVkIGNsYXNzIE1haW5Gb3JtIDogRm9ybQogICAgewogICAgICAgIHByaXZhdGUgcmVhZG9ubHkgV2ViVmlldzIgX3dlYiA9IG5ldyBXZWJWaWV3MigpOwoKICAgICAgICBwdWJsaWMgTWFpbkZvcm0oKQogICAgICAgIHsKICAgICAgICAgICAgVGV4dCA9IEVudmlyb25tZW50LkdldEVudmlyb25tZW50VmFyaWFibGUoIkNPUF9IT1NUX1RJVExFIikgPz8gIkFwcCI7CiAgICAgICAgICAgIFdpZHRoID0gMTI4MDsKICAgICAgICAgICAgSGVpZ2h0ID0gODAwOwogICAgICAgICAgICBNaW5pbXVtU2l6ZSA9IG5ldyBTaXplKDgwMCwgNjAwKTsKICAgICAgICAgICAgU3RhcnRQb3NpdGlvbiA9IEZvcm1TdGFydFBvc2l0aW9uLkNlbnRlclNjcmVlbjsKCiAgICAgICAgICAgIF93ZWIuRG9jayA9IERvY2tTdHlsZS5GaWxsOwogICAgICAgICAgICBDb250cm9scy5BZGQoX3dlYik7CiAgICAgICAgICAgIExvYWQgKz0gYXN5bmMgKF8sIF9fKSA9PiBhd2FpdCBJbml0QXN5bmMoKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgYXN5bmMgU3lzdGVtLlRocmVhZGluZy5UYXNrcy5UYXNrIEluaXRBc3luYygpCiAgICAgICAgewogICAgICAgICAgICB2YXIgZGF0YURpciA9IFBhdGguQ29tYmluZSgKICAgICAgICAgICAgICAgIEVudmlyb25tZW50LkdldEZvbGRlclBhdGgoRW52aXJvbm1lbnQuU3BlY2lhbEZvbGRlci5Mb2NhbEFwcGxpY2F0aW9uRGF0YSksCiAgICAgICAgICAgICAgICAiQ29wdGljSG9zdCIsICJXZWJWaWV3MiIpOwogICAgICAgICAgICBEaXJlY3RvcnkuQ3JlYXRlRGlyZWN0b3J5KGRhdGFEaXIpOwoKICAgICAgICAgICAgdmFyIGVudiA9IGF3YWl0IENvcmVXZWJWaWV3MkVudmlyb25tZW50LkNyZWF0ZUFzeW5jKG51bGwsIGRhdGFEaXIpOwogICAgICAgICAgICBhd2FpdCBfd2ViLkVuc3VyZUNvcmVXZWJWaWV3MkFzeW5jKGVudik7CgogICAgICAgICAgICAvLyBMZXQgdGhlIHBhZ2Uga2VlcCBpdHMgb3duIGxvb2s7IGJsb2NrIGFjY2lkZW50YWwgZXh0ZXJuYWwgbmF2aWdhdGlvbiB0byBrZWVwIGl0IG9mZmxpbmUtZmlyc3QuCiAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLlNldHRpbmdzLkFyZURlZmF1bHRDb250ZXh0TWVudXNFbmFibGVkID0gZmFsc2U7CiAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLlNldHRpbmdzLklzU3RhdHVzQmFyRW5hYmxlZCA9IGZhbHNlOwogICAgICAgICAgICBfd2ViLkNvcmVXZWJWaWV3Mi5OZXdXaW5kb3dSZXF1ZXN0ZWQgKz0gKHMsIGUpID0+CiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIGUuSGFuZGxlZCA9IHRydWU7CiAgICAgICAgICAgICAgICBfd2ViLkNvcmVXZWJWaWV3Mi5OYXZpZ2F0ZShlLlVyaSk7CiAgICAgICAgICAgIH07CiAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLkRvY3VtZW50VGl0bGVDaGFuZ2VkICs9IChzLCBlKSA9PiBUZXh0ID0gX3dlYi5Db3JlV2ViVmlldzIuRG9jdW1lbnRUaXRsZTsKCiAgICAgICAgICAgIHZhciBzdGFydFVybCA9IEVudmlyb25tZW50LkdldEVudmlyb25tZW50VmFyaWFibGUoIkNPUF9TVEFSVF9VUkwiKTsKICAgICAgICAgICAgaWYgKHN0cmluZy5Jc051bGxPckVtcHR5KHN0YXJ0VXJsKSkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgdmFyIG1hcmtlciA9IFBhdGguQ29tYmluZShBcHBEb21haW4uQ3VycmVudERvbWFpbi5CYXNlRGlyZWN0b3J5LCAic3RhcnQtdXJsLnR4dCIpOwogICAgICAgICAgICAgICAgaWYgKEZpbGUuRXhpc3RzKG1hcmtlcikpIHN0YXJ0VXJsID0gRmlsZS5SZWFkQWxsVGV4dChtYXJrZXIpLlRyaW0oKTsKICAgICAgICAgICAgfQogICAgICAgICAgICBpZiAoc3RyaW5nLklzTnVsbE9yRW1wdHkoc3RhcnRVcmwpKSBzdGFydFVybCA9ICJtcy1hcHB4LXdlYjovLy9hcHAvaW5kZXguaHRtbCI7CiAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLk5hdmlnYXRlKHN0YXJ0VXJsKTsKICAgICAgICB9CiAgICB9Cn0K'))
+          [IO.File]::WriteAllText("$PWD/host48/Host48.csproj", $csproj, (New-Object Text.UTF8Encoding($false)))
+          [IO.File]::WriteAllText("$PWD/host48/Program.cs", $program, (New-Object Text.UTF8Encoding($false)))
+
+      - name: Build host (net48, no runtime install needed)
+        shell: pwsh
+        run: |
+          dotnet build host48/Host48.csproj -c Release -o layout/host
+          Get-ChildItem layout/host | Select-Object Name, Length
+
+      - name: Set start URL
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllText("$PWD/layout/host/start-url.txt", "${{ matrix.site }}", (New-Object Text.UTF8Encoding($false)))
+
+      - name: Prepare icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build-assets | Out-Null
+          if ("${{ matrix.icon }}" -eq "inline") {
+            [IO.File]::WriteAllBytes("$PWD/build-assets/icon.png", [Convert]::FromBase64String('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'))
+          } else {
+            curl.exe -sSL --retry 3 -o build-assets/icon.png "${{ matrix.icon }}"
+          }
+          Get-Item build-assets/icon.png | Select-Object Length
+
+      - name: Pack MSIX
+        shell: pwsh
+        run: |
+          ./pack/build.ps1 -Layout layout -OutName "${{ matrix.out }}" -Version "1.0.0.0" -DisplayName "${{ matrix.display }}" -PublisherDisplayName "Bishoy Bakheet" -Identity "${{ matrix.identity }}" -Publisher "CN=973C658A-6FF1-472A-93DC-B434FAE8F085" -IconSource "$PWD/build-assets/icon.png"
+
+      - name: Install and launch test
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force -Path verify | Out-Null
+          $msix = (Get-ChildItem out/*.msix | Select-Object -First 1).FullName
+          "MSIX: $msix"
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=973C658A-6FF1-472A-93DC-B434FAE8F085" -KeyUsage DigitalSignature -FriendlyName "StoreTest" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
+          $pw = ConvertTo-SecureString -String "StoreTest-Only-1234" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath test.pfx -Password $pw | Out-Null
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
+          Import-Certificate -FilePath test.cer -CertStoreLocation "Cert:\LocalMachine\TrustedPeople" | Out-Null
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object { $_.FullName -match "\\x64\\" } | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /a /f test.pfx /p "StoreTest-Only-1234" $msix
+          "signtool exit $LASTEXITCODE"
+          Add-AppxPackage -Path $msix
+          $pkg = Get-AppxPackage -Name "${{ matrix.identity }}"
+          if (-not $pkg) { throw "install failed: package not registered" }
+          "INSTALLED $($pkg.PackageFullName) status=$($pkg.Status)"
+          Start-Process ("shell:AppsFolder\" + $pkg.PackageFamilyName + "!App")
+          Start-Sleep -Seconds 25
+          $proc = Get-Process -Name CopticHost -ErrorAction SilentlyContinue
+          if ($proc) { "PROCESS RUNNING pid=$($proc.Id)" } else { "PROCESS NOT RUNNING" }
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          "screen $($b.Width)x$($b.Height)"
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD/verify/${{ matrix.out }}-running.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          "screenshot saved"
+
+      - name: Publish build to release
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "pkg-${{ matrix.out }}-1.0.0.0"
+          $files = @()
+          $files += (Get-ChildItem out/*.msix -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+          $files += (Get-ChildItem verify/*.png -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+          if ($files.Count -eq 0) { "nothing to publish"; exit 0 }
+          gh release create $tag @files --title $tag --notes "automated build" 2>&1
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag @files --clobber }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}-msix
+          path: out/*.msix
+          if-no-files-found: error
