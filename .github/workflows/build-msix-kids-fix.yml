@@ -1,0 +1,122 @@
+name: build-msix-kids-fix
+permissions:
+  contents: write
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-msix-kids-fix.yml'
+  workflow_dispatch:
+
+env:
+  DEF_SITE_URL: https://loghatna-coptic.pages.dev/
+  DEF_APP_NAME: BishoyBakheet.49230A5D61C5F
+  DEF_PUBLISHER: CN=973C658A-6FF1-472A-93DC-B434FAE8F085
+  DEF_DISPLAY_NAME: لغتنا القبطية (المصرية)
+  DEF_VERSION: 1.0.3.0
+  DEF_OUT_NAME: LoghatnaCoptic
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Write fixed host sources
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path host48 | Out-Null
+          $csproj = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('PFByb2plY3QgU2RrPSJNaWNyb3NvZnQuTkVULlNkayI+CiAgPFByb3BlcnR5R3JvdXA+CiAgICA8T3V0cHV0VHlwZT5XaW5FeGU8L091dHB1dFR5cGU+CiAgICA8VGFyZ2V0RnJhbWV3b3JrPm5ldDQ4PC9UYXJnZXRGcmFtZXdvcms+CiAgICA8VXNlV2luZG93c0Zvcm1zPnRydWU8L1VzZVdpbmRvd3NGb3Jtcz4KICAgIDxBc3NlbWJseU5hbWU+Q29wdGljSG9zdDwvQXNzZW1ibHlOYW1lPgogICAgPFJvb3ROYW1lc3BhY2U+Q29wdGljSG9zdDwvUm9vdE5hbWVzcGFjZT4KICAgIDxMYW5nVmVyc2lvbj43LjM8L0xhbmdWZXJzaW9uPgogICAgPE51bGxhYmxlPmRpc2FibGU8L051bGxhYmxlPgogICAgPFBsYXRmb3JtVGFyZ2V0Png2NDwvUGxhdGZvcm1UYXJnZXQ+CiAgICA8UHJlZmVyMzJCaXQ+ZmFsc2U8L1ByZWZlcjMyQml0PgogIDwvUHJvcGVydHlHcm91cD4KICA8SXRlbUdyb3VwPgogICAgPFBhY2thZ2VSZWZlcmVuY2UgSW5jbHVkZT0iTWljcm9zb2Z0LldlYi5XZWJWaWV3MiIgVmVyc2lvbj0iMS4wLjI1OTIuNTEiIC8+CiAgPC9JdGVtR3JvdXA+CjwvUHJvamVjdD4K'))
+          $program = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('CnVzaW5nIFN5c3RlbTsKdXNpbmcgU3lzdGVtLkRyYXdpbmc7CnVzaW5nIFN5c3RlbS5JTzsKdXNpbmcgU3lzdGVtLldpbmRvd3MuRm9ybXM7CnVzaW5nIE1pY3Jvc29mdC5XZWIuV2ViVmlldzIuQ29yZTsKdXNpbmcgTWljcm9zb2Z0LldlYi5XZWJWaWV3Mi5XaW5Gb3JtczsKCm5hbWVzcGFjZSBDb3B0aWNIb3N0CnsKICAgIGludGVybmFsIHN0YXRpYyBjbGFzcyBQcm9ncmFtCiAgICB7CiAgICAgICAgW1NUQVRocmVhZF0KICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIE1haW4oKQogICAgICAgIHsKICAgICAgICAgICAgQXBwbGljYXRpb24uRW5hYmxlVmlzdWFsU3R5bGVzKCk7CiAgICAgICAgICAgIEFwcGxpY2F0aW9uLlNldENvbXBhdGlibGVUZXh0UmVuZGVyaW5nRGVmYXVsdChmYWxzZSk7CiAgICAgICAgICAgIEFwcGxpY2F0aW9uLlJ1bihuZXcgTWFpbkZvcm0oKSk7CiAgICAgICAgfQogICAgfQoKICAgIGludGVybmFsIHNlYWxlZCBjbGFzcyBNYWluRm9ybSA6IEZvcm0KICAgIHsKICAgICAgICBwcml2YXRlIHJlYWRvbmx5IFdlYlZpZXcyIF93ZWIgPSBuZXcgV2ViVmlldzIoKTsKICAgICAgICBwcml2YXRlIHJlYWRvbmx5IExhYmVsIF9tc2cgPSBuZXcgTGFiZWwoKTsKICAgICAgICBwcml2YXRlIHN0YXRpYyByZWFkb25seSBzdHJpbmcgTG9nUGF0aCA9IFBhdGguQ29tYmluZSgKICAgICAgICAgICAgRW52aXJvbm1lbnQuR2V0Rm9sZGVyUGF0aChFbnZpcm9ubWVudC5TcGVjaWFsRm9sZGVyLkxvY2FsQXBwbGljYXRpb25EYXRhKSwgIkNvcHRpY0hvc3QiLCAiaG9zdC5sb2ciKTsKCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdm9pZCBMb2coc3RyaW5nIHMpCiAgICAgICAgewogICAgICAgICAgICB0cnkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgRGlyZWN0b3J5LkNyZWF0ZURpcmVjdG9yeShQYXRoLkdldERpcmVjdG9yeU5hbWUoTG9nUGF0aCkpOwogICAgICAgICAgICAgICAgRmlsZS5BcHBlbmRBbGxUZXh0KExvZ1BhdGgsIERhdGVUaW1lLk5vdy5Ub1N0cmluZygicyIpICsgIiAiICsgcyArIEVudmlyb25tZW50Lk5ld0xpbmUpOwogICAgICAgICAgICB9CiAgICAgICAgICAgIGNhdGNoIHsgfQogICAgICAgIH0KCiAgICAgICAgcHVibGljIE1haW5Gb3JtKCkKICAgICAgICB7CiAgICAgICAgICAgIFRleHQgPSAiQXBwIjsKICAgICAgICAgICAgV2lkdGggPSAxMjgwOwogICAgICAgICAgICBIZWlnaHQgPSA4MDA7CiAgICAgICAgICAgIE1pbmltdW1TaXplID0gbmV3IFNpemUoODAwLCA2MDApOwogICAgICAgICAgICBTdGFydFBvc2l0aW9uID0gRm9ybVN0YXJ0UG9zaXRpb24uQ2VudGVyU2NyZWVuOwoKICAgICAgICAgICAgX3dlYi5Eb2NrID0gRG9ja1N0eWxlLkZpbGw7CiAgICAgICAgICAgIF9tc2cuRG9jayA9IERvY2tTdHlsZS5GaWxsOwogICAgICAgICAgICBfbXNnLlRleHRBbGlnbiA9IENvbnRlbnRBbGlnbm1lbnQuTWlkZGxlQ2VudGVyOwogICAgICAgICAgICBfbXNnLlZpc2libGUgPSBmYWxzZTsKICAgICAgICAgICAgQ29udHJvbHMuQWRkKF93ZWIpOwogICAgICAgICAgICBDb250cm9scy5BZGQoX21zZyk7CiAgICAgICAgICAgIExvYWQgKz0gYXN5bmMgKF8sIF9fKSA9PiBhd2FpdCBJbml0QXN5bmMoKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgYXN5bmMgU3lzdGVtLlRocmVhZGluZy5UYXNrcy5UYXNrIEluaXRBc3luYygpCiAgICAgICAgewogICAgICAgICAgICB0cnkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgTG9nKCJzdGFydCBiYXNlPSIgKyBBcHBEb21haW4uQ3VycmVudERvbWFpbi5CYXNlRGlyZWN0b3J5KTsKICAgICAgICAgICAgICAgIHZhciBkYXRhRGlyID0gUGF0aC5Db21iaW5lKAogICAgICAgICAgICAgICAgICAgIEVudmlyb25tZW50LkdldEZvbGRlclBhdGgoRW52aXJvbm1lbnQuU3BlY2lhbEZvbGRlci5Mb2NhbEFwcGxpY2F0aW9uRGF0YSksICJDb3B0aWNIb3N0IiwgIldlYlZpZXcyIik7CiAgICAgICAgICAgICAgICBEaXJlY3RvcnkuQ3JlYXRlRGlyZWN0b3J5KGRhdGFEaXIpOwoKICAgICAgICAgICAgICAgIHZhciBlbnYgPSBhd2FpdCBDb3JlV2ViVmlldzJFbnZpcm9ubWVudC5DcmVhdGVBc3luYyhudWxsLCBkYXRhRGlyKTsKICAgICAgICAgICAgICAgIGF3YWl0IF93ZWIuRW5zdXJlQ29yZVdlYlZpZXcyQXN5bmMoZW52KTsKICAgICAgICAgICAgICAgIExvZygid2VidmlldzIgcmVhZHkgdmVyc2lvbj0iICsgZW52LkJyb3dzZXJWZXJzaW9uU3RyaW5nKTsKCiAgICAgICAgICAgICAgICB2YXIgYXBwRGlyID0gUGF0aC5Db21iaW5lKEFwcERvbWFpbi5DdXJyZW50RG9tYWluLkJhc2VEaXJlY3RvcnksICJhcHAiKTsKICAgICAgICAgICAgICAgIExvZygiYXBwIGRpciBleGlzdHM9IiArIERpcmVjdG9yeS5FeGlzdHMoYXBwRGlyKSArICIgcGF0aD0iICsgYXBwRGlyKTsKCiAgICAgICAgICAgICAgICBfd2ViLkNvcmVXZWJWaWV3Mi5TZXRWaXJ0dWFsSG9zdE5hbWVUb0ZvbGRlck1hcHBpbmcoCiAgICAgICAgICAgICAgICAgICAgImFwcC5sb2NhbCIsIGFwcERpciwgQ29yZVdlYlZpZXcySG9zdFJlc291cmNlQWNjZXNzS2luZC5BbGxvdyk7CgogICAgICAgICAgICAgICAgX3dlYi5Db3JlV2ViVmlldzIuU2V0dGluZ3MuQXJlRGVmYXVsdENvbnRleHRNZW51c0VuYWJsZWQgPSBmYWxzZTsKICAgICAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLlNldHRpbmdzLklzU3RhdHVzQmFyRW5hYmxlZCA9IGZhbHNlOwogICAgICAgICAgICAgICAgX3dlYi5Db3JlV2ViVmlldzIuTmV3V2luZG93UmVxdWVzdGVkICs9IChzLCBlKSA9PgogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIGUuSGFuZGxlZCA9IHRydWU7CiAgICAgICAgICAgICAgICAgICAgX3dlYi5Db3JlV2ViVmlldzIuTmF2aWdhdGUoZS5VcmkpOwogICAgICAgICAgICAgICAgfTsKICAgICAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLkRvY3VtZW50VGl0bGVDaGFuZ2VkICs9IChzLCBlKSA9PgogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIHZhciB0ID0gX3dlYi5Db3JlV2ViVmlldzIuRG9jdW1lbnRUaXRsZTsKICAgICAgICAgICAgICAgICAgICBpZiAoIXN0cmluZy5Jc051bGxPckVtcHR5KHQpKSBUZXh0ID0gdDsKICAgICAgICAgICAgICAgIH07CiAgICAgICAgICAgICAgICBfd2ViLkNvcmVXZWJWaWV3Mi5OYXZpZ2F0aW9uQ29tcGxldGVkICs9IChzLCBlKSA9PgogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIExvZygibmF2aWdhdGlvbiBjb21wbGV0ZWQgc3VjY2Vzcz0iICsgZS5Jc1N1Y2Nlc3MgKyAiIHN0YXR1cz0iICsgZS5XZWJFcnJvclN0YXR1cyk7CiAgICAgICAgICAgICAgICAgICAgaWYgKCFlLklzU3VjY2VzcykgU2hvd0Vycm9yKCLYqti52LDYsSDYqtit2YXZitmEINin2YTYqti32KjZitmCICgiICsgZS5XZWJFcnJvclN0YXR1cyArICIpIik7CiAgICAgICAgICAgICAgICB9OwoKICAgICAgICAgICAgICAgIF93ZWIuQ29yZVdlYlZpZXcyLk5hdmlnYXRlKCJodHRwczovL2FwcC5sb2NhbC9pbmRleC5odG1sIik7CiAgICAgICAgICAgICAgICBMb2coIm5hdmlnYXRlIHJlcXVlc3RlZCIpOwogICAgICAgICAgICB9CiAgICAgICAgICAgIGNhdGNoIChFeGNlcHRpb24gZXgpCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIExvZygiRVhDRVBUSU9OICIgKyBleCk7CiAgICAgICAgICAgICAgICBTaG93RXJyb3IoItiq2LnYsNixINiq2LTYutmK2YQg2KfZhNiq2LfYqNmK2YI6ICIgKyBleC5NZXNzYWdlKTsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSB2b2lkIFNob3dFcnJvcihzdHJpbmcgdGV4dCkKICAgICAgICB7CiAgICAgICAgICAgIF93ZWIuVmlzaWJsZSA9IGZhbHNlOwogICAgICAgICAgICBfbXNnLlRleHQgPSB0ZXh0ICsgIlxuXG7Ys9is2YQg2KfZhNiq2YHYp9i12YrZhDogIiArIExvZ1BhdGg7CiAgICAgICAgICAgIF9tc2cuVmlzaWJsZSA9IHRydWU7CiAgICAgICAgfQogICAgfQp9Cg=='))
+          [IO.File]::WriteAllText("$PWD/host48/Host48.csproj", $csproj, (New-Object Text.UTF8Encoding($false)))
+          [IO.File]::WriteAllText("$PWD/host48/Program.cs", $program, (New-Object Text.UTF8Encoding($false)))
+
+      - name: Build host (net48)
+        shell: pwsh
+        run: |
+          dotnet build host48/Host48.csproj -c Release -o layout/host
+          Get-ChildItem layout/host | Select-Object Name, Length
+
+      - name: Mirror app files
+        shell: pwsh
+        run: |
+          $url = "$env:DEF_SITE_URL"
+          if (-not $url.EndsWith('/')) { $url = "$url/" }
+          $base = [uri]$url
+          $app = 'layout/app'
+          New-Item -ItemType Directory -Force -Path $app | Out-Null
+          function Get-Asset([string]$relative) {
+            $rel = $relative.TrimStart('/')
+            if ($rel -eq '' -or $rel -match '^(https?:|#|mailto:|tel:|data:|javascript:)') { return }
+            $rel = ($rel -split '[?#]')[0]
+            if ($rel -eq '') { return }
+            $dest = Join-Path $app $rel
+            New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+            curl.exe -sSL --retry 3 -o $dest ([uri]::new($base, $rel)).AbsoluteUri
+          }
+          foreach ($f in @('index.html','manifest.webmanifest','sw.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/icon-180.png')) { Get-Asset $f }
+          $stat = Get-ChildItem $app -Recurse -File | Measure-Object -Property Length -Sum
+          "$($stat.Count) files, $([math]::Round($stat.Sum/1MB,1)) MB"
+          if ($stat.Count -lt 3) { throw 'app mirror looks empty' }
+
+      - name: Pack MSIX
+        shell: pwsh
+        run: |
+          ./pack/build.ps1 -Layout layout -OutName "$env:DEF_OUT_NAME" -Version "$env:DEF_VERSION" -DisplayName "$env:DEF_DISPLAY_NAME" -PublisherDisplayName "Bishoy Bakheet" -Identity "$env:DEF_APP_NAME" -Publisher "$env:DEF_PUBLISHER" -IconSource "$PWD/layout/app/icons/icon-512.png"
+
+      - name: Install and launch test
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force -Path verify | Out-Null
+          $msix = (Get-ChildItem out/*.msix | Select-Object -First 1).FullName
+          "MSIX: $msix"
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=973C658A-6FF1-472A-93DC-B434FAE8F085" -KeyUsage DigitalSignature -FriendlyName "StoreTest" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
+          $pw = ConvertTo-SecureString -String "StoreTest-Only-1234" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath test.pfx -Password $pw | Out-Null
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
+          Import-Certificate -FilePath test.cer -CertStoreLocation "Cert:\LocalMachine\TrustedPeople" | Out-Null
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object { $_.FullName -match "\\x64\\" } | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /a /f test.pfx /p "StoreTest-Only-1234" $msix
+          Add-AppxPackage -Path $msix
+          $pkg = Get-AppxPackage -Name "$env:DEF_APP_NAME"
+          if (-not $pkg) { throw "install failed" }
+          "INSTALLED $($pkg.PackageFullName)"
+          Start-Process ("shell:AppsFolder\" + $pkg.PackageFamilyName + "!App")
+          Start-Sleep -Seconds 30
+          $proc = Get-Process -Name CopticHost -ErrorAction SilentlyContinue
+          if ($proc) { "PROCESS RUNNING" } else { "PROCESS NOT RUNNING" }
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD/verify/kids-fixed-running.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $log = Join-Path $env:LOCALAPPDATA "CopticHost\host.log"
+          if (Test-Path $log) { Copy-Item $log verify/host.log; Get-Content $log }
+          else { "no host.log" }
+
+      - name: Publish build to release
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "kids-fix-1.0.3.0"
+          $files = @()
+          $files += (Get-ChildItem out/*.msix -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+          $files += (Get-ChildItem verify/* -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+          if ($files.Count -eq 0) { "nothing"; exit 0 }
+          gh release create $tag @files --title $tag --notes "fixed host: virtual host mapping instead of ms-appx-web" 2>&1
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag @files --clobber }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kids-fix-msix
+          path: out/*.msix
+          if-no-files-found: error
